@@ -4,13 +4,14 @@ import { ferramentaInssIrrf } from "../calc/inss-irrf";
 import { ATIVIDADES, compararProLabore, compararRegimes } from "../calc/regimes";
 import { calcularRescisao, TIPOS_RESCISAO } from "../calc/rescisao";
 import { calcularDas, calcularFatorR } from "../calc/simples";
-import { SIMPLES } from "../calc/tabelas";
+import { precificarIfood } from "../calc/delivery";
+import { IFOOD, SIMPLES } from "../calc/tabelas";
 import type { Resultado } from "../calc/tipos";
 import type { Campo } from "../campos";
 
 export type { Campo, TipoCampo } from "../campos";
 
-export type Area = "Departamento Pessoal" | "Tributário" | "Débitos e Multas" | "Escritório Contábil";
+export type Area = "Departamento Pessoal" | "Tributário" | "Débitos e Multas" | "Delivery" | "Escritório Contábil";
 
 export type Ferramenta = {
   slug: string;
@@ -235,6 +236,40 @@ export const FERRAMENTAS: Ferramenta[] = [
     calcular: (e) => calcularMultasJuros(e as any),
   },
   {
+    slug: "precificacao-ifood",
+    nome: "Precificação para iFood",
+    area: "Delivery",
+    resumo: "Preço mínimo e sugerido no iFood com comissão, taxa online, mensalidade, impostos e custos, e comparação entre planos.",
+    campos: [
+      {
+        nome: "plano",
+        rotulo: "Plano no iFood",
+        tipo: "selecao",
+        padrao: "entrega",
+        secao: "Plano e taxas",
+        opcoes: [
+          { valor: "basico", rotulo: `Básico — entrega própria (${IFOOD.planos.basico.comissao}%)` },
+          { valor: "entrega", rotulo: `Entrega — entregador iFood (${IFOOD.planos.entrega.comissao}%)` },
+        ],
+      },
+      { nome: "comissao", rotulo: "Comissão negociada (%)", tipo: "percentual", opcional: true, secao: "Plano e taxas", ajuda: "Deixe em branco para usar a comissão padrão do plano." },
+      { nome: "taxaPagamentoOnline", rotulo: "Taxa de pagamento online (%)", tipo: "percentual", padrao: IFOOD.taxaPagamentoOnline, secao: "Plano e taxas" },
+      { nome: "pedidosOnline", rotulo: "Pedidos pagos pelo app (%)", tipo: "percentual", padrao: 100, min: 0, max: 100, secao: "Plano e taxas", ajuda: "Pedidos pagos na entrega não pagam a taxa online." },
+      { nome: "mensalidade", rotulo: "Mensalidade do plano", tipo: "moeda", opcional: true, secao: "Plano e taxas", ajuda: `Em branco: R$ ${IFOOD.planos.basico.mensalidade} no Básico e R$ ${IFOOD.planos.entrega.mensalidade} no Entrega, cobrada só acima de R$ ${IFOOD.isencaoMensalidadeAte.toLocaleString("pt-BR")} de vendas no mês.` },
+      { nome: "custoProduto", rotulo: "Custo do produto (CMV) por pedido", tipo: "moeda", secao: "Custos do pedido", ajuda: "Ingredientes ou mercadoria do pedido médio." },
+      { nome: "embalagem", rotulo: "Embalagem por pedido", tipo: "moeda", padrao: 0, secao: "Custos do pedido" },
+      { nome: "entregaPropria", rotulo: "Custo do motoboy próprio por pedido", tipo: "moeda", opcional: true, secao: "Custos do pedido", ajuda: "Usado no plano Básico, em que a entrega é da loja. Preencha também no Entrega para comparar os dois planos." },
+      { nome: "desconto", rotulo: "Cupom ou desconto bancado pela loja (%)", tipo: "percentual", padrao: 0, secao: "Custos do pedido" },
+      { nome: "impostos", rotulo: "Impostos sobre a venda (%)", tipo: "percentual", padrao: 6, secao: "Custos do pedido", ajuda: "Alíquota efetiva do Simples ou carga do regime da loja." },
+      { nome: "pedidosMes", rotulo: "Pedidos por mês no iFood", tipo: "inteiro", min: 1, secao: "Mês e meta" },
+      { nome: "custosFixosMes", rotulo: "Custos fixos do mês atribuídos ao delivery", tipo: "moeda", padrao: 0, secao: "Mês e meta", ajuda: "Parte do aluguel, salários, energia e sistemas que o delivery deve cobrir." },
+      { nome: "margem", rotulo: "Margem de lucro desejada (%)", tipo: "percentual", padrao: 15, secao: "Mês e meta" },
+      { nome: "precoAtual", rotulo: "Preço praticado hoje no app", tipo: "moeda", opcional: true, secao: "Mês e meta", ajuda: "Opcional: mostra o lucro ou prejuízo real no preço atual." },
+    ],
+    titulo: (e) => `iFood — pedido com CMV de ${brlCurto(e.custoProduto)}`,
+    calcular: (e) => precificarIfood(e as any),
+  },
+  {
     slug: "honorarios",
     nome: "Precificação de Honorários",
     area: "Escritório Contábil",
@@ -277,7 +312,7 @@ export const FERRAMENTAS: Ferramenta[] = [
 ];
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-export const AREAS: Area[] = ["Departamento Pessoal", "Tributário", "Débitos e Multas", "Escritório Contábil"];
+export const AREAS: Area[] = ["Departamento Pessoal", "Tributário", "Débitos e Multas", "Delivery", "Escritório Contábil"];
 
 export function buscarFerramenta(slug: string): Ferramenta | undefined {
   return FERRAMENTAS.find((f) => f.slug === slug);

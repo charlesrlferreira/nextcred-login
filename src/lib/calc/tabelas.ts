@@ -128,3 +128,19 @@ export function diasFeriasPorFaltas(faltas: number): number {
   if (faltas <= 32) return 12;
   return 0;
 }
+
+/* ---------- iFood: condições comerciais de referência ---------- */
+
+/**
+ * Valores divulgados para 2026. O iFood muda condições por região e campanha:
+ * todos são editáveis no formulário e devem ser conferidos no Portal do Parceiro.
+ */
+export const IFOOD = {
+  planos: {
+    basico: { nome: "Básico (entrega própria)", comissao: 12, mensalidade: 110 },
+    entrega: { nome: "Entrega (entregadores do iFood)", comissao: 23, mensalidade: 150 },
+  },
+  taxaPagamentoOnline: 3.2,
+  /** Mensalidade só é cobrada no mês em que as vendas pelo iFood passam deste valor. */
+  isencaoMensalidadeAte: 1800,
+} as const;

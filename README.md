@@ -10,6 +10,7 @@ base legal citada, histórico por cliente e PDF A4 com o logo do escritório.
 | Departamento Pessoal | Rescisão (7 tipos), Férias, 13º salário, INSS e IRRF |
 | Tributário | DAS do Simples Nacional, Fator R, Comparador de regimes, Pró-labore x lucros |
 | Débitos e Multas | Multas e juros de tributos federais em atraso |
+| Delivery | Precificação para iFood: preço mínimo e sugerido, lucro por pedido, comparativo de planos e venda direta |
 | Escritório Contábil | Precificação de honorários |
 | Checklists (15) | Societário, fiscal, DP, contábil, IRPF, condomínios e terceirização — cópia por cliente, andamento, observações e PDF |
 | Modelos (9) | Contrato e distrato de serviços contábeis, proposta, reajuste, notificação de débito, comunicado, procuração, protocolo e edital de assembleia de condomínio |

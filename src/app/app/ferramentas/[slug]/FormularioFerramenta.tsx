@@ -44,12 +44,26 @@ export function FormularioFerramenta({ acao, campos, iniciais, clientes, cliente
     setEditados((e) => (e.has(nome) ? e : new Set(e).add(nome)));
   };
 
+  const visiveis = campos.filter((c) => campoVisivel(c, valores));
+  const secoes = Array.from(new Set(visiveis.map((c) => c.secao)));
+
   return (
     <div className="grid gap-6 xl:grid-cols-[400px_1fr]">
       <form action={enviar} className="cartao h-fit space-y-4 p-5 xl:sticky xl:top-32" noValidate>
-        {campos.filter((c) => campoVisivel(c, valores)).map((c) => (
-          <CampoFormulario key={c.nome} campo={c} valor={valores[c.nome] ?? ""} erro={erroDe(c.nome)} onChange={alterar} />
-        ))}
+        {secoes.map((secao) => {
+          const lista = visiveis.filter((c) => c.secao === secao);
+          const itens = lista.map((c) => (
+            <CampoFormulario key={c.nome} campo={c} valor={valores[c.nome] ?? ""} erro={erroDe(c.nome)} onChange={alterar} />
+          ));
+          return secao === undefined ? (
+            itens
+          ) : (
+            <fieldset key={secao} className="space-y-4 border-t border-slate-100 pt-4 first:border-t-0 first:pt-0">
+              <legend className="pr-2 text-xs font-semibold uppercase tracking-wider text-slate-500">{secao}</legend>
+              {itens}
+            </fieldset>
+          );
+        })}
 
         <div className="space-y-4 border-t border-slate-100 pt-4">
           <div>
